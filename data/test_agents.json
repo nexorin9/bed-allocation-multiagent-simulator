@@ -1,0 +1,37 @@
+[
+  {
+    "agent_id": "agent_001",
+    "department": "消化科",
+    "priority": 0.43,
+    "requested_beds": 3,
+    "strategy_type": "aggressive"
+  },
+  {
+    "agent_id": "agent_002",
+    "department": "外科",
+    "priority": 0.71,
+    "requested_beds": 3,
+    "strategy_type": "conservative"
+  },
+  {
+    "agent_id": "agent_003",
+    "department": "内科",
+    "priority": 0.35,
+    "requested_beds": 3,
+    "strategy_type": "aggressive"
+  },
+  {
+    "agent_id": "agent_004",
+    "department": "泌尿科",
+    "priority": 0.32,
+    "requested_beds": 2,
+    "strategy_type": "fair"
+  },
+  {
+    "agent_id": "agent_005",
+    "department": "公共",
+    "priority": 0.5,
+    "requested_beds": 2,
+    "strategy_type": "conservative"
+  }
+]

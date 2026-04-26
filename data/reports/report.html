@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>住院床位仿真报告</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f5f7fa; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white; padding: 30px; border-radius: 10px; margin-bottom: 20px; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header .subtitle { opacity: 0.9; font-size: 14px; }
+        .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .card h2 { color: #1a73e8; font-size: 18px; margin-bottom: 15px; border-left: 4px solid #1a73e8; padding-left: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .card h2::after { content: "▼"; font-size: 12px; transition: transform 0.3s; }
+        .card h2.collapsed::after { transform: rotate(-90deg); }
+        .card h2:hover { color: #0d47a1; }
+        .card-content { overflow: hidden; transition: max-height 0.3s, opacity 0.3s; max-height: 5000px; opacity: 1; }
+        .card-content.collapsed { max-height: 0; opacity: 0; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .stat-box { background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center; position: relative; }
+        .stat-box .value { font-size: 28px; font-weight: bold; color: #1a73e8; }
+        .stat-box .label { font-size: 12px; color: #666; margin-top: 5px; }
+        .stat-box .tooltip { display: none; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 8px 12px; border-radius: 6px; font-size: 12px; white-space: nowrap; z-index: 100; }
+        .stat-box:hover .tooltip { display: block; }
+        .stat-box.success .value { color: #34a853; }
+        .stat-box.warning .value { color: #fbbc04; }
+        .stat-box.danger .value { color: #ea4335; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: 600; color: #555; }
+        tr:hover { background: #f8f9fa; }
+        .progress-bar { height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+        .badge-critical { background: #ea4335; color: white; }
+        .badge-high { background: #fbbc04; color: #333; }
+        .badge-medium { background: #ff9800; color: white; }
+        .badge-low { background: #34a853; color: white; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+        .footer { text-align: center; padding: 20px; color: #888; font-size: 12px; }
+
+        /* 交互功能样式 */
+        .filter-bar { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
+        .filter-bar label { font-weight: 600; color: #555; }
+        .filter-bar select, .filter-bar input { padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        .filter-bar select { cursor: pointer; }
+        .filter-bar input[type="range"] { width: 150px; cursor: pointer; }
+        .filter-bar .range-val { font-weight: bold; color: #1a73e8; min-width: 40px; display: inline-block; text-align: center; }
+        .dept-filter { display: flex; gap: 8px; flex-wrap: wrap; }
+        .dept-filter .dept-btn { padding: 6px 12px; border: 1px solid #ddd; border-radius: 20px; background: #f8f9fa; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+        .dept-filter .dept-btn:hover { background: #e8f0fe; border-color: #1a73e8; }
+        .dept-filter .dept-btn.active { background: #1a73e8; color: white; border-color: #1a73e8; }
+        .table-container { overflow-x: auto; }
+        tbody tr.dept-hidden { display: none; }
+        tbody tr.dept-highlighted { background: #e8f0fe; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>住院床位仿真报告</h1>
+            <div class="subtitle">生成时间: 2026-04-27 01:13:46</div>
+        </div>
+
+        <div class="card">
+            <h2 onclick="toggleSection(this)">全局统计</h2>
+            <div class="card-content">
+                <div class="filter-bar">
+                    <label>时间范围:</label>
+                    <input type="range" id="timeRange" min="0" max="20" value="20" oninput="updateTimeRange(this.value)">
+                    <span class="range-val" id="timeRangeVal">20</span>
+                    <span>步</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="value">20</div>
+                        <div class="label">总时间步数</div>
+                        <div class="tooltip">仿真运行的总步数</div>
+                    </div>
+                    <div class="stat-box success">
+                        <div class="value">0.0%</div>
+                        <div class="label">请求满足率</div>
+                        <div class="tooltip">已满足请求占总请求的比例</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value">0.0%</div>
+                        <div class="label">床位利用率</div>
+                        <div class="tooltip">当前占用床位占总床位的比例</div>
+                    </div>
+                    <div class="stat-box warning">
+                        <div class="value">10</div>
+                        <div class="label">总冲突数</div>
+                        <div class="tooltip">床位争夺和优先级冲突的总次数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value">0.0</div>
+                        <div class="label">平均等待时间</div>
+                        <div class="tooltip">请求从提交到满足的平均等待步数</div>
+                    </div>
+                    <div class="stat-box success">
+                        <div class="value">1.00</div>
+                        <div class="label">公平性指数</div>
+                        <div class="tooltip">衡量床位分配的公平程度（0-1，越高越公平）</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div class="card">
+                <h2 onclick="toggleSection(this)">请求统计</h2>
+                <div class="card-content">
+                    <table>
+                        <tr><td>总请求数</td><td><strong>0</strong></td></tr>
+                        <tr><td>已满足</td><td><strong style="color:#34a853">0</strong></td></tr>
+                        <tr><td>部分满足</td><td><strong style="color:#fbbc04">0</strong></td></tr>
+                        <tr><td>被拒绝</td><td><strong style="color:#ea4335">0</strong></td></tr>
+                        <tr><td>床位请求数</td><td>0</td></tr>
+                        <tr><td>床位分配数</td><td>0</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 onclick="toggleSection(this)">冲突统计</h2>
+                <div class="card-content">
+                    <table>
+                        <tr><td>priority_conflict</td><td><strong>7</strong></td></tr>
+                        <tr><td>fairness_violation</td><td><strong>3</strong></td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 onclick="toggleSection(this)">科室汇总</h2>
+            <div class="card-content">
+                <div class="filter-bar">
+                    <label>筛选科室:</label>
+                    <div class="dept-filter" id="deptFilter">
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="deptTable">
+                        <thead>
+                            <tr>
+                                <th>科室</th>
+                                <th>总请求</th>
+                                <th>满足</th>
+                                <th>拒绝</th>
+                                <th>满足率</th>
+                                <th>平均等待</th>
+                                <th>冲突数</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <h2 onclick="toggleSection(this)">优化建议</h2>
+            <div class="card-content">
+                <ul style="padding-left: 20px; line-height: 2;">
+                    <li>优先级冲突较多，考虑调整Agent优先级计算策略，或增加优先级提升幅度以减少低优先级请求等待时间</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer">
+            住院床位多智能体博弈仿真与冲突预警系统 | 2026-04-27 01:13:46
+        </div>
+    </div>
+
+    <script>
+        // 折叠面板切换
+        function toggleSection(header) {
+            header.classList.toggle('collapsed');
+            const content = header.nextElementSibling;
+            content.classList.toggle('collapsed');
+        }
+
+        // 科室筛选切换
+        function toggleDept(btn, dept) {
+            btn.classList.toggle('active');
+            const rows = document.querySelectorAll('#deptTable tbody tr[data-dept="' + dept + '"]');
+            rows.forEach(row => {
+                row.classList.toggle('dept-hidden');
+            });
+        }
+
+        // 时间范围滑块（示意，实际数据绑定需后端配合）
+        function updateTimeRange(value) {
+            document.getElementById('timeRangeVal').textContent = value;
+        }
+
+        // 显示所有科室
+        function showAllDepts() {
+            document.querySelectorAll('.dept-btn').forEach(btn => btn.classList.add('active'));
+            document.querySelectorAll('#deptTable tbody tr').forEach(row => row.classList.remove('dept-hidden'));
+        }
+
+        // 隐藏所有科室
+        function hideAllDepts() {
+            document.querySelectorAll('.dept-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('#deptTable tbody tr').forEach(row => row.classList.add('dept-hidden'));
+        }
+    </script>
+</body>
+</html>

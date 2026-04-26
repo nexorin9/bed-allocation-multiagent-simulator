@@ -1,0 +1,48 @@
+======================================================================
+冲突时间线
+======================================================================
+
+【时间步 20】
+----------------------------------------
+  [CONF-000001] priority_conflict
+    严重度: 低(2)
+    涉及科室: Agent-外科, Agent-ICU, Agent-外科, Agent-妇产科, Agent-ICU, Agent-外科, Agent-儿科, Agent-ICU, Agent-儿科, Agent-妇产科, Agent-外科
+    说明: 优先级冲突：请求 REQ-0000-0001(优先级=0.52) 被满足，但 11 个更高优先级请求仍在等待
+  [CONF-000002] priority_conflict
+    严重度: 信息(1)
+    涉及科室: Agent-儿科, Agent-儿科
+    说明: 优先级冲突：请求 REQ-0001-0004(优先级=0.85) 被满足，但 2 个更高优先级请求仍在等待
+  [CONF-000003] priority_conflict
+    严重度: 低(2)
+    涉及科室: Agent-外科, Agent-ICU, Agent-外科, Agent-妇产科, Agent-ICU, Agent-外科, Agent-儿科, Agent-ICU, Agent-儿科, Agent-妇产科, Agent-外科
+    说明: 优先级冲突：请求 REQ-0001-0002(优先级=0.52) 被满足，但 11 个更高优先级请求仍在等待
+  [CONF-000004] priority_conflict
+    严重度: 信息(1)
+    涉及科室: Agent-外科, Agent-ICU, Agent-外科, Agent-妇产科, Agent-ICU, Agent-外科, Agent-儿科, Agent-ICU, Agent-儿科, Agent-妇产科, Agent-外科
+    说明: 优先级冲突：请求 REQ-0001-0003(优先级=0.64) 被满足，但 11 个更高优先级请求仍在等待
+  [CONF-000005] priority_conflict
+    严重度: 信息(1)
+    涉及科室: Agent-儿科, Agent-儿科
+    说明: 优先级冲突：请求 REQ-0002-0005(优先级=0.85) 被满足，但 2 个更高优先级请求仍在等待
+  [CONF-000006] priority_conflict
+    严重度: 低(2)
+    涉及科室: Agent-ICU, Agent-妇产科, Agent-ICU, Agent-儿科, Agent-ICU, Agent-儿科, Agent-妇产科
+    说明: 优先级冲突：请求 REQ-0006-0007(优先级=0.67) 被满足，但 7 个更高优先级请求仍在等待
+  [CONF-000007] priority_conflict
+    严重度: 信息(1)
+    涉及科室: Agent-儿科, Agent-儿科
+    说明: 优先级冲突：请求 REQ-0012-0017(优先级=0.85) 被满足，但 2 个更高优先级请求仍在等待
+  [CONF-000008] fairness_violation
+    严重度: 信息(1)
+    涉及科室: Agent-骨科, Agent-骨科, Agent-骨科, Agent-骨科, Agent-骨科
+    说明: 公平性违规：科室 骨科 满足率 28.6% 低于阈值 30.0%，等待请求数 5，最长等待 17 步
+  [CONF-000009] fairness_violation
+    严重度: 低(2)
+    涉及科室: Agent-外科, Agent-外科, Agent-外科, Agent-外科
+    说明: 公平性违规：科室 外科 满足率 20.0% 低于阈值 30.0%，等待请求数 4，最长等待 13 步
+  [CONF-000010] fairness_violation
+    严重度: 严重(5)
+    涉及科室: Agent-妇产科, Agent-妇产科
+    说明: 公平性违规：科室 妇产科 满足率 0.0% 低于阈值 30.0%，等待请求数 2，最长等待 10 步
+
+======================================================================
